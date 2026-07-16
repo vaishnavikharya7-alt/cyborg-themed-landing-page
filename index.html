@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBORG AI — The Future of Human-Machine Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #050816;
+            --fg: #FFFFFF;
+            --muted: #8892b0;
+            --primary: #00E5FF;
+            --secondary: #7B61FF;
+            --accent: #00FFD1;
+            --card: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.1);
+            --glow-primary: rgba(0,229,255,0.4);
+            --glow-secondary: rgba(123,97,255,0.4);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Orbitron', sans-serif; }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 100000;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+        }
+        .cursor-ring {
+            width: 40px; height: 40px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 100000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+            opacity: 0.6;
+        }
+        .cursor-dot.hover { width: 16px; height: 16px; background: var(--accent); }
+        .cursor-ring.hover { width: 60px; height: 60px; border-color: var(--accent); }
+
+        /* Cursor Trail */
+        .trail-dot {
+            width: 5px; height: 5px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            opacity: 0;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed; inset: 0;
+            background: var(--bg);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #loader.hidden { opacity: 0; visibility: hidden; }
+        .loader-icon {
+            width: 80px; height: 80px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-right-color: var(--secondary);
+            border-radius: 50%;
+            animation: loaderSpin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+        @keyframes loaderSpin { to { transform: rotate(360deg); } }
+        .loader-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 6px;
+            color: var(--primary);
+            animation: loaderPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes loaderPulse { 0%,100%{ opacity:0.4; } 50%{ opacity:1; } }
+        .loader-bar-track {
+            width: 200px; height: 2px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .loader-bar-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Scroll Progress Bar */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0;
+            height: 3px; width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            z-index: 10001;
+            transition: width 0.1s linear;
+        }
+
+        /* Three.js Canvas */
+        #three-canvas {
+            position: fixed; inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Background Blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-blob-1 { width: 600px; height: 600px; background: var(--primary); top: -200px; left: -200px; }
+        .bg-blob-2 { width: 500px; height: 500px; background: var(--secondary); bottom: -100px; right: -100px; }
+        .bg-blob-3 { width: 400px; height: 400px; background: var(--accent); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+        /* Animated Grid */
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 10000;
+            padding: 20px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            background: rgba(5,8,22,0.7);
+            border-bottom: 1px solid var(--border);
+            transition: padding 0.3s ease, background 0.3s ease;
+        }
+        nav.scrolled { padding: 12px 50px; background: rgba(5,8,22,0.95); }
+        .nav-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+        }
+        .nav-links { display: flex; gap: 35px; list-style: none; }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: 0;
+            width: 0; height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--fg); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 5px;
+        }
+        .nav-hamburger span {
+            width: 25px; height: 2px;
+            background: var(--fg);
+            transition: all 0.3s ease;
+        }
+        .nav-hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .nav-hamburger.active span:nth-child(2) { opacity: 0; }
+        .nav-hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 280px; height: 100vh;
+            background: rgba(5,8,22,0.98);
+            backdrop-filter: blur(30px);
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            padding: 100px 40px 40px;
+            border-left: 1px solid var(--border);
+            transition: right 0.4s cubic-bezier(0.23,1,0.32,1);
+        }
+        .mobile-menu.open { right: 0; }
+        .mobile-menu a {
+            color: var(--muted);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+            transition: color 0.3s ease, padding-left 0.3s ease;
+            letter-spacing: 2px;
+        }
+        .mobile-menu a:hover { color: var(--primary); padding-left: 10px; }
+
+        /* Section Base */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 120px 50px;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        .section-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 5px;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .section-title {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--fg) 0%, var(--muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-desc {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 600px;
+        }
+
+        /* Glass Card */
+        .glass {
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        /* Animated Gradient Border */
+        .gradient-border {
+            position: relative;
+            border: none;
+            border-radius: 16px;
+            background: var(--card);
+            backdrop-filter: blur(20px);
+        }
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 16px;
+            padding: 1px;
+            background: linear-gradient(var(--border-angle, 0deg), var(--primary), var(--secondary), var(--accent), var(--primary));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+        .gradient-border:hover::before { opacity: 1; }
+
+        @property --border-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+        .gradient-border { animation: borderRotate 4s linear infinite; }
+        @keyframes borderRotate { to { --border-angle: 360deg; } }
+
+        /* Neon Button */
+        .neon-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--bg);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 50px;
+            cursor: none;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+        .neon-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px var(--glow-primary), 0 0 60px rgba(0,229,255,0.2);
+        }
+        .neon-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+        .neon-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 36px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--primary);
+            background: transparent;
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            cursor: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+        .neon-btn-outline:hover {
+            background: rgba(0,229,255,0.1);
+            box-shadow: 0 0 25px var(--glow-primary);
+            transform: translateY(-3px);
+        }
+
+        /* ===== HERO SECTION ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .hero-text .hero-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 6px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hero-text .hero-label .dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        @keyframes dotPulse { 0%,100%{ opacity:1; box-shadow: 0 0 0 0 var(--glow-primary); } 50%{ opacity:0.6; box-shadow: 0 0 0 10px transparent; } }
+        .hero-title {
+            font-size: clamp(42px, 6vw, 86px);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+        .hero-title .line1 {
+            display: block;
+            color: var(--fg);
+        }
+        .hero-title .line2 {
+            display: block;
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradShift 4s ease-in-out infinite;
+        }
+        @keyframes gradShift { 0%,100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
+        .hero-subtitle {
+            font-size: 17px;
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+        .hero-typing {
+            color: var(--primary);
+            border-right: 2px solid var(--primary);
+            padding-right: 4px;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50%{ border-color: transparent; } }
+        .hero-buttons { display: flex; gap: 20px; flex-wrap: wrap; }
+        .hero-stats {
+            display: flex; gap: 50px; margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+        }
+        .hero-stat-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .hero-stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+        .hero-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+        }
+        .cyborg-container {
+            position: relative;
+            width: 420px;
+            height: 420px;
+        }
+        .cyborg-svg {
+            width: 100%; height: 100%;
+            filter: drop-shadow(0 0 40px rgba(0,229,255,0.3));
+        }
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid rgba(0,229,255,0.15);
+            border-radius: 50%;
+            animation: orbitSpin 20s linear infinite;
+        }
+        .orbit-ring:nth-child(2) { inset: -30px; animation-duration: 25s; animation-direction: reverse; }
+        .orbit-ring:nth-child(3) { inset: -60px; animation-duration: 30s; }
+        .orbit-dot {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--glow-primary);
+            top: -4px; left: 50%;
+        }
+        @keyframes orbitSpin { to { transform: rotate(360deg); } }
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            opacity: 0.2;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        .glow-circle-1 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: var(--primary); }
+        .glow-circle-2 { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: var(--secondary); animation-delay: 1s; }
+        .glow-circle-3 { width: 650px; height: 650px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: var(--accent); animation-delay: 2s; }
+        @keyframes glowPulse { 0%,100%{ opacity:0.1; transform:translate(-50%,-50%) scale(1); } 50%{ opacity:0.3; transform:translate(-50%,-50%) scale(1.05); } }
+        .hero-mouse-glow {
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 2;
+        }
+        .scroll-indicator span {
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .scroll-line {
+            width: 1px; height: 50px;
+            background: var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -50px; left: 0;
+            width: 1px; height: 50px;
+            background: var(--primary);
+            animation: scrollLine 2s linear infinite;
+        }
+        @keyframes scrollLine { 0%{ top:-50px; } 100%{ top:50px; } }
+
+        /* ===== FEATURES SECTION ===== */
+        #features { background: transparent; }
+        .features-header { text-align: center; margin-bottom: 70px; }
+        .features-header .section-desc { margin: 0 auto; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .feature-card {
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,229,255,0.1);
+        }
+        .feature-card .card-glow {
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0,229,255,0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .feature-icon {
+            width: 60px; height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-5deg); }
+        .feature-icon-1 { background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,229,255,0.05)); color: var(--primary); }
+        .feature-icon-2 { background: linear-gradient(135deg, rgba(123,97,255,0.2), rgba(123,97,255,0.05)); color: var(--secondary); }
+        .feature-icon-3 { background: linear-gradient(135deg, rgba(0,255,209,0.2), rgba(0,255,209,0.05)); color: var(--accent); }
+        .feature-icon-4 { background: linear-gradient(135deg, rgba(255,107,107,0.2), rgba(255,107,107,0.05)); color: #FF6B6B; }
+        .feature-icon-5 { background: linear-gradient(135deg, rgba(255,217,61,0.2), rgba(255,217,61,0.05)); color: #FFD93D; }
+        .feature-icon-6 { background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(123,97,255,0.05)); color: var(--primary); }
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        .feature-card p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* ===== ABOUT SECTION ===== */
+        #about { background: transparent; }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .about-image-wrap {
+            position: relative;
+        }
+        .about-image {
+            width: 100%;
+            aspect-ratio: 4/5;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .about-image .about-svg-bg {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .about-image::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 60%, var(--bg) 100%);
+        }
+        .about-float-badge {
+            position: absolute;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            animation: floatBadge 4s ease-in-out infinite;
+        }
+        .about-float-badge-1 {
+            top: 20px; right: -20px;
+            background: rgba(0,229,255,0.15);
+            border: 1px solid rgba(0,229,255,0.3);
+            color: var(--primary);
+        }
+        .about-float-badge-2 {
+            bottom: 60px; left: -20px;
+            background: rgba(123,97,255,0.15);
+            border: 1px solid rgba(123,97,255,0.3);
+            color: var(--secondary);
+            animation-delay: 2s;
+        }
+        @keyframes floatBadge { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+        .about-text .section-desc { margin-bottom: 30px; }
+        .about-counters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+        .about-counter {
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+        }
+        .about-counter-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .about-counter-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+        .progress-bars { display: flex; flex-direction: column; gap: 20px; }
+        .progress-item label {
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .progress-item label span { color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 12px; }
+        .progress-track {
+            width: 100%; height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.23,1,0.32,1);
+        }
+        .progress-fill-1 { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+        .progress-fill-2 { background: linear-gradient(90deg, var(--secondary), var(--primary)); }
+        .progress-fill-3 { background: linear-gradient(90deg, var(--accent), var(--secondary)); }
+
+        /* ===== TECHNOLOGIES SECTION ===== */
+        #technologies {
+            background: transparent;
+        }
+        .tech-header { text-align: center; margin-bottom: 70px; }
+        .tech-header .section-desc { margin: 0 auto; }
+        .tech-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .tech-circles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .tech-circle-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .tech-circle {
+            position: relative;
+            width: 110px; height: 110px;
+        }
+        .tech-circle svg {
+            width: 100%; height: 100%;
+            transform: rotate(-90deg);
+        }
+        .tech-circle-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 4; }
+        .tech-circle-fill {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            transition: stroke-dashoffset 2s cubic-bezier(0.23,1,0.32,1);
+        }
+        .tech-circle-val {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .tech-circle-label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .tech-stats-panel {
+            padding: 40px;
+            border-radius: 20px;
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+        }
+        .tech-stats-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+        .tech-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .tech-stat-row:last-child { border-bottom: none; }
+        .tech-stat-name {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .tech-stat-bar-wrap {
+            flex: 1;
+            margin: 0 20px;
+            height: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .tech-stat-bar {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 2s cubic-bezier(0.23,1,0.32,1);
+        }
+        .tech-stat-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* ===== TIMELINE SECTION ===== */
+        #timeline { background: transparent; overflow: visible; }
+        .timeline-header { text-align: center; margin-bottom: 70px; }
+        .timeline-header .section-desc { margin: 0 auto; }
+        .timeline-track {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 60px 40px;
+        }
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: var(--border);
+            transform: translateY(-50%);
+        }
+        .timeline-line-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            transition: width 2s cubic-bezier(0.23,1,0.32,1);
+        }
+        .timeline-node {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+        .timeline-dot {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+        .timeline-dot::after {
+            content: '';
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            transition: all 0.5s ease;
+        }
+        .timeline-node.active .timeline-dot {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--glow-primary);
+        }
+        .timeline-node.active .timeline-dot::after { background: var(--primary); }
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--muted);
+            transition: color 0.5s ease;
+        }
+        .timeline-node.active .timeline-year { color: var(--primary); }
+        .timeline-desc {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            max-width: 160px;
+            line-height: 1.6;
+            opacity: 0.5;
+            transition: opacity 0.5s ease;
+        }
+        .timeline-node.active .timeline-desc { opacity: 1; }
+
+        /* ===== TESTIMONIALS SECTION ===== */
+        #testimonials { background: transparent; overflow: hidden; }
+        .testimonials-header { text-align: center; margin-bottom: 70px; }
+        .testimonials-header .section-desc { margin: 0 auto; }
+        .testimonials-slider {
+            position: relative;
+            overflow: hidden;
+        }
+        .testimonials-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.23,1,0.32,1);
+        }
+        .testimonial-card {
+            min-width: calc(33.333% - 20px);
+            margin: 0 10px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,229,255,0.08);
+        }
+        .testimonial-stars {
+            display: flex;
+            gap: 4px;
+            color: #FFD93D;
+            font-size: 14px;
+        }
+        .testimonial-text {
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.8;
+            font-style: italic;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: auto;
+        }
+        .testimonial-avatar {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--bg);
+        }
+        .testimonial-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .testimonial-role {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .testimonials-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        .testimonials-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .testimonials-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--glow-primary);
+            transform: scale(1.2);
+        }
+
+        /* ===== FAQ SECTION ===== */
+        #faq { background: transparent; }
+        .faq-header { text-align: center; margin-bottom: 60px; }
+        .faq-header .section-desc { margin: 0 auto; }
+        .faq-list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .faq-item {
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--border);
+            transition: border-color 0.3s ease;
+        }
+        .faq-item.open { border-color: rgba(0,229,255,0.3); }
+        .faq-question {
+            width: 100%;
+            padding: 22px 28px;
+            background: none;
+            border: none;
+            color: var(--fg);
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        .faq-question i {
+            color: var(--primary);
+            transition: transform 0.4s ease;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .faq-item.open .faq-question i { transform: rotate(45deg); }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.23,1,0.32,1), padding 0.4s ease;
+        }
+        .faq-item.open .faq-answer { max-height: 200px; }
+        .faq-answer-inner {
+            padding: 0 28px 22px;
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        /* ===== CTA SECTION ===== */
+        #cta {
+            background: transparent;
+            text-align: center;
+        }
+        .cta-box {
+            padding: 80px 60px;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-box::before {
+            content: '';
+            position: absolute; inset: -2px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            z-index: -1;
+            opacity: 0.4;
+            animation: ctaPulse 3s ease-in-out infinite;
+        }
+        @keyframes ctaPulse { 0%,100%{ opacity:0.3; } 50%{ opacity:0.6; } }
+        .cta-box::after {
+            content: '';
+            position: absolute; inset: 1px;
+            border-radius: 23px;
+            background: rgba(5,8,22,0.95);
+            z-index: -1;
+        }
+        .cta-glow {
+            position: absolute;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,255,0.1) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .cta-title {
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 800;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .cta-desc {
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative;
+            z-index: 1;
+            padding: 60px 50px 30px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px;
+            max-width: 1300px;
+            margin: 0 auto 50px;
+        }
+        .footer-brand .nav-logo { margin-bottom: 16px; display: inline-block; }
+        .footer-brand p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 300px;
+            margin-bottom: 24px;
+        }
+        .footer-socials {
+            display: flex;
+            gap: 12px;
+        }
+        .footer-socials a {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .footer-socials a:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow-primary);
+            transform: translateY(-3px);
+        }
+        .footer-col h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            color: var(--fg);
+        }
+        .footer-col a {
+            display: block;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 0;
+            transition: color 0.3s ease, padding-left 0.3s ease;
+        }
+        .footer-col a:hover { color: var(--primary); padding-left: 6px; }
+        .footer-bottom {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            background: rgba(0,229,255,0.15);
+            border: 1px solid rgba(0,229,255,0.3);
+            color: var(--primary);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover {
+            background: rgba(0,229,255,0.25);
+            box-shadow: 0 0 20px var(--glow-primary);
+            transform: translateY(-3px);
+        }
+
+        /* ===== REVEAL ANIMATIONS ===== */
+        .reveal-up { opacity: 0; transform: translateY(60px); }
+        .reveal-left { opacity: 0; transform: translateX(-60px); }
+        .reveal-right { opacity: 0; transform: translateX(60px); }
+        .reveal-zoom { opacity: 0; transform: scale(0.8); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            section { padding: 80px 30px; }
+            nav { padding: 16px 30px; }
+            .hero-content { grid-template-columns: 1fr; text-align: center; }
+            .hero-subtitle { margin-left: auto; margin-right: auto; }
+            .hero-buttons { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-visual { display: none; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .about-grid { grid-template-columns: 1fr; gap: 50px; }
+            .tech-dashboard { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+        }
+        @media (max-width: 768px) {
+            section { padding: 60px 20px; }
+            nav { padding: 14px 20px; }
+            .nav-links { display: none; }
+            .nav-hamburger { display: flex; }
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-stats { flex-direction: column; gap: 20px; align-items: center; }
+            .tech-circles { grid-template-columns: repeat(2, 1fr); }
+            .timeline-track { flex-direction: column; gap: 40px; padding: 20px; }
+            .timeline-line { display: none; }
+            .timeline-node { flex-direction: row; gap: 16px; text-align: left; }
+            .testimonial-card { min-width: calc(100% - 20px); }
+            .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+            .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+            .about-counters { grid-template-columns: 1fr 1fr; gap: 14px; }
+            .cta-box { padding: 50px 25px; }
+        }
+        @media (max-width: 480px) {
+            .tech-circles { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+            .tech-circle { width: 90px; height: 90px; }
+            .hero-title { font-size: 36px; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-icon"></div>
+        <div class="loader-text">INITIALIZING</div>
+        <div class="loader-bar-track">
+            <div class="loader-bar-fill" id="loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- Scroll Progress -->
+    <div id="scroll-progress"></div>
+
+    <!-- Three.js Background -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Background Effects -->
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-logo">CYBORG AI</div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#technologies">Tech</a></li>
+            <li><a href="#timeline">Roadmap</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#hero">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#technologies">Tech</a>
+        <a href="#timeline">Roadmap</a>
+        <a href="#testimonials">Reviews</a>
+        <a href="#faq">FAQ</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <div class="hero-label"><span class="dot"></span> NEXT-GEN INTELLIGENCE</div>
+                <h1 class="hero-title">
+                    <span class="line1">CYBORG</span>
+                    <span class="line2">AI</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Bridging the gap between human cognition and machine intelligence.
+                    <span class="hero-typing" id="typing-text"></span>
+                </p>
+                <div class="hero-buttons">
+                    <a href="#features" class="neon-btn" data-magnetic>Explore Technology <i class="fas fa-arrow-right"></i></a>
+                    <a href="#cta" class="neon-btn-outline" data-magnetic>Get Started <i class="fas fa-bolt"></i></a>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="hero-stat-num" data-count="99.7">0</div>
+                        <div class="hero-stat-label">Accuracy %</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-num" data-count="500">0</div>
+                        <div class="hero-stat-label">Neural Nodes</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-num" data-count="10">0</div>
+                        <div class="hero-stat-label">ExaFLOPS</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-mouse-glow" id="hero-glow"></div>
+                <div class="glow-circle glow-circle-1"></div>
+                <div class="glow-circle glow-circle-2"></div>
+                <div class="glow-circle glow-circle-3"></div>
+                <div class="cyborg-container">
+                    <div class="orbit-ring"><div class="orbit-dot"></div></div>
+                    <div class="orbit-ring"><div class="orbit-dot" style="background:var(--secondary);box-shadow:0 0 10px var(--glow-secondary);"></div></div>
+                    <div class="orbit-ring"><div class="orbit-dot" style="background:var(--accent);box-shadow:0 0 10px rgba(0,255,209,0.4);"></div></div>
+                    <svg class="cyborg-svg" viewBox="0 0 400 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g1" x1="0" y1="0" x2="400" y2="500">
+                                <stop offset="0%" stop-color="#00E5FF"/>
+                                <stop offset="100%" stop-color="#7B61FF"/>
+                            </linearGradient>
+                            <linearGradient id="g2" x1="100" y1="0" x2="300" y2="500">
+                                <stop offset="0%" stop-color="#7B61FF"/>
+                                <stop offset="100%" stop-color="#00FFD1"/>
+                            </linearGradient>
+                            <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                        </defs>
+                        <!-- Head shape -->
+                        <path d="M200 30 C130 30 90 80 90 140 C90 200 130 240 170 255 L170 280 L230 280 L230 255 C270 240 310 200 310 140 C310 80 270 30 200 30Z" stroke="url(#g1)" stroke-width="1.5" fill="rgba(0,229,255,0.03)" filter="url(#glow)"/>
+                        <!-- Eye socket left -->
+                        <path d="M140 130 L175 130 L170 150 L145 150Z" stroke="#00E5FF" stroke-width="1" fill="rgba(0,229,255,0.1)" filter="url(#glow)"/>
+                        <circle cx="158" cy="140" r="6" fill="#00E5FF" filter="url(#glow)"/>
+                        <!-- Eye socket right -->
+                        <path d="M225 130 L260 130 L255 150 L230 150Z" stroke="#00E5FF" stroke-width="1" fill="rgba(0,229,255,0.1)" filter="url(#glow)"/>
+                        <circle cx="242" cy="140" r="6" fill="#00E5FF" filter="url(#glow)"/>
+                        <!-- Neural lines from eyes -->
+                        <line x1="170" y1="140" x2="200" y2="140" stroke="#00E5FF" stroke-width="0.5" opacity="0.5"/>
+                        <line x1="230" y1="140" x2="200" y2="140" stroke="#00E5FF" stroke-width="0.5" opacity="0.5"/>
+                        <circle cx="200" cy="140" r="3" fill="#7B61FF" filter="url(#glow)"/>
+                        <!-- Mouth / jaw plate -->
+                        <path d="M160 190 L240 190 L235 215 Q200 230 165 215Z" stroke="url(#g2)" stroke-width="1" fill="rgba(123,97,255,0.05)"/>
+                        <line x1="175" y1="195" x2="175" y2="212" stroke="#7B61FF" stroke-width="0.5" opacity="0.4"/>
+                        <line x1="200" y1="195" x2="200" y2="215" stroke="#7B61FF" stroke-width="0.5" opacity="0.4"/>
+                        <line x1="225" y1="195" x2="225" y2="212" stroke="#7B61FF" stroke-width="0.5" opacity="0.4"/>
+                        <!-- Neck -->
+                        <path d="M170 280 L170 320 M230 280 L230 320" stroke="url(#g1)" stroke-width="1"/>
+                        <path d="M170 300 L230 300" stroke="#00E5FF" stroke-width="0.5" opacity="0.3"/>
+                        <circle cx="200" cy="300" r="4" fill="#00FFD1" filter="url(#glow)"/>
+                        <!-- Torso -->
+                        <path d="M130 320 L130 420 Q130 460 170 460 L230 460 Q270 460 270 420 L270 320 Q270 310 200 310 Q130 310 130 320Z" stroke="url(#g1)" stroke-width="1.5" fill="rgba(0,229,255,0.02)" filter="url(#glow)"/>
+                        <!-- Chest plate -->
+                        <path d="M155 340 L245 340 L240 400 Q200 420 160 400Z" stroke="#7B61FF" stroke-width="1" fill="rgba(123,97,255,0.04)" filter="url(#glow)"/>
+                        <!-- Core reactor -->
+                        <circle cx="200" cy="370" r="20" stroke="#00E5FF" stroke-width="1" fill="rgba(0,229,255,0.05)" filter="url(#glow)"/>
+                        <circle cx="200" cy="370" r="12" stroke="#00FFD1" stroke-width="0.8" fill="rgba(0,255,209,0.08)" filter="url(#glow)">
+                            <animateTransform attributeName="transform" type="rotate" from="0 200 370" to="360 200 370" dur="6s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="200" cy="370" r="5" fill="#00E5FF" filter="url(#glow)">
+                            <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <!-- Neural pathways -->
+                        <line x1="200" y1="350" x2="200" y2="310" stroke="#00E5FF" stroke-width="0.5" opacity="0.3"/>
+                        <line x1="200" y1="390" x2="200" y2="460" stroke="#00E5FF" stroke-width="0.5" opacity="0.3"/>
+                        <line x1="180" y1="370" x2="130" y2="370" stroke="#7B61FF" stroke-width="0.5" opacity="0.3"/>
+                        <line x1="220" y1="370" x2="270" y2="370" stroke="#7B61FF" stroke-width="0.5" opacity="0.3"/>
+                        <!-- Shoulder connectors -->
+                        <circle cx="130" cy="330" r="8" stroke="#00FFD1" stroke-width="1" fill="rgba(0,255,209,0.05)" filter="url(#glow)"/>
+                        <circle cx="270" cy="330" r="8" stroke="#00FFD1" stroke-width="1" fill="rgba(0,255,209,0.05)" filter="url(#glow)"/>
+                        <!-- Head circuit details -->
+                        <line x1="90" y1="140" x2="60" y2="120" stroke="#00E5FF" stroke-width="0.5" opacity="0.4"/>
+                        <line x1="310" y1="140" x2="340" y2="120" stroke="#00E5FF" stroke-width="0.5" opacity="0.4"/>
+                        <circle cx="55" cy="118" r="3" fill="#00E5FF" opacity="0.6" filter="url(#glow)"/>
+                        <circle cx="345" cy="118" r="3" fill="#00E5FF" opacity="0.6" filter="url(#glow)"/>
+                        <!-- Forehead circuit -->
+                        <path d="M170 70 L200 60 L230 70" stroke="#7B61FF" stroke-width="0.8" fill="none" opacity="0.5"/>
+                        <circle cx="200" cy="58" r="3" fill="#7B61FF" opacity="0.7" filter="url(#glow)"/>
+                        <!-- Side head details -->
+                        <line x1="90" y1="170" x2="70" y2="180" stroke="#00FFD1" stroke-width="0.5" opacity="0.3"/>
+                        <line x1="310" y1="170" x2="330" y2="180" stroke="#00FFD1" stroke-width="0.5" opacity="0.3"/>
+                        <!-- Chest circuits -->
+                        <path d="M155 360 Q140 370 155 380" stroke="#00FFD1" stroke-width="0.5" fill="none" opacity="0.4"/>
+                        <path d="M245 360 Q260 370 245 380" stroke="#00FFD1" stroke-width="0.5" fill="none" opacity="0.4"/>
+                        <!-- Data lines on torso -->
+                        <line x1="165" y1="410" x2="165" y2="450" stroke="#7B61FF" stroke-width="0.5" opacity="0.3" stroke-dasharray="3 3"/>
+                        <line x1="200" y1="410" x2="200" y2="455" stroke="#7B61FF" stroke-width="0.5" opacity="0.3" stroke-dasharray="3 3"/>
+                        <line x1="235" y1="410" x2="235" y2="450" stroke="#7B61FF" stroke-width="0.5" opacity="0.3" stroke-dasharray="3 3"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="container">
+            <div class="features-header reveal-up">
+                <div class="section-label">Capabilities</div>
+                <h2 class="section-title">Engineered for the Future</h2>
+                <p class="section-desc">Six pillars of cyborg intelligence powering the next evolution of human-machine symbiosis.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-1"><i class="fas fa-brain"></i></div>
+                    <h3>AI Intelligence</h3>
+                    <p>Deep learning architectures that rival human cognitive processing, enabling real-time decision making at scale.</p>
+                </div>
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-2"><i class="fas fa-network-wired"></i></div>
+                    <h3>Neural Processing</h3>
+                    <p>Biological neural networks merged with silicon pathways for unprecedented computational throughput.</p>
+                </div>
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-3"><i class="fas fa-shield-halved"></i></div>
+                    <h3>Cyber Security</h3>
+                    <p>Adaptive threat detection with quantum-encrypted neural firewalls protecting every data synapse.</p>
+                </div>
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-4"><i class="fas fa-robot"></i></div>
+                    <h3>Robotics</h3>
+                    <p>Precision-engineered cybernetic limbs with haptic feedback and sub-millisecond response times.</p>
+                </div>
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-5"><i class="fas fa-atom"></i></div>
+                    <h3>Quantum Computing</h3>
+                    <p>Harnessing quantum superposition to solve problems that classical computers never could.</p>
+                </div>
+                <div class="feature-card gradient-border reveal-up" data-tilt>
+                    <div class="card-glow"></div>
+                    <div class="feature-icon feature-icon-6"><i class="fas fa-chart-line"></i></div>
+                    <h3>Machine Learning</h3>
+                    <p>Self-evolving algorithms that continuously adapt, learn, and optimize without human intervention.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-image-wrap reveal-left">
+                    <div class="about-image">
+                        <svg class="about-svg-bg" viewBox="0 0 500 625" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="abg" x1="0" y1="0" x2="500" y2="625">
+                                    <stop offset="0%" stop-color="#0a0e1a"/>
+                                    <stop offset="100%" stop-color="#050816"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="500" height="625" fill="url(#abg)"/>
+                            <circle cx="250" cy="200" r="120" stroke="#00E5FF" stroke-width="0.5" fill="none" opacity="0.2"/>
+                            <circle cx="250" cy="200" r="80" stroke="#7B61FF" stroke-width="0.5" fill="none" opacity="0.15"/>
+                            <circle cx="250" cy="200" r="40" stroke="#00FFD1" stroke-width="0.5" fill="none" opacity="0.2"/>
+                            <line x1="0" y1="350" x2="500" y2="350" stroke="#00E5FF" stroke-width="0.3" opacity="0.1"/>
+                            <line x1="0" y1="400" x2="500" y2="400" stroke="#7B61FF" stroke-width="0.3" opacity="0.1"/>
+                            <line x1="0" y1="450" x2="500" y2="450" stroke="#00FFD1" stroke-width="0.3" opacity="0.1"/>
+                            <text x="250" y="200" text-anchor="middle" fill="#00E5FF" font-family="Orbitron" font-size="11" opacity="0.3">NEURAL CORE</text>
+                            <text x="250" y="480" text-anchor="middle" fill="#7B61FF" font-family="Orbitron" font-size="9" opacity="0.2">CYBORG SYSTEMS v4.2.1</text>
+                        </svg>
+                    </div>
+                    <div class="about-float-badge about-float-badge-1">NEURAL LINK ACTIVE</div>
+                    <div class="about-float-badge about-float-badge-2">99.7% SYNC</div>
+                </div>
+                <div class="about-text reveal-right">
+                    <div class="section-label">About Cyborg AI</div>
+                    <h2 class="section-title">Redefining What It Means to Be Intelligent</h2>
+                    <p class="section-desc">We are at the intersection of neuroscience and artificial intelligence. Our cyborg systems merge biological neural pathways with advanced silicon architectures, creating a new paradigm of intelligence that transcends the limitations of both human and machine.</p>
+                    <div class="about-counters">
+                        <div class="about-counter">
+                            <div class="about-counter-num" data-count="2500">0</div>
+                            <div class="about-counter-label">Neural Implants</div>
+                        </div>
+                        <div class="about-counter">
+                            <div class="about-counter-num" data-count="150">0</div>
+                            <div class="about-counter-label">Research Labs</div>
+                        </div>
+                        <div class="about-counter">
+                            <div class="about-counter-num" data-count="98">0</div>
+                            <div class="about-counter-label">Success Rate %</div>
+                        </div>
+                        <div class="about-counter">
+                            <div class="about-counter-num" data-count="40">0</div>
+                            <div class="about-counter-label">Countries</div>
+                        </div>
+                    </div>
+                    <div class="progress-bars">
+                        <div class="progress-item">
+                            <label>Neural Integration <span>95%</span></label>
+                            <div class="progress-track"><div class="progress-fill progress-fill-1" data-width="95"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <label>AI Processing Power <span>88%</span></label>
+                            <div class="progress-track"><div class="progress-fill progress-fill-2" data-width="88"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <label>Cybernetic Response <span>92%</span></label>
+                            <div class="progress-track"><div class="progress-fill progress-fill-3" data-width="92"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technologies Section -->
+    <section id="technologies">
+        <div class="container">
+            <div class="tech-header reveal-up">
+                <div class="section-label">Tech Stack</div>
+                <h2 class="section-title">Powered by Cutting-Edge Technology</h2>
+                <p class="section-desc">Our technology stack represents the pinnacle of modern engineering and computational science.</p>
+            </div>
+            <div class="tech-dashboard">
+                <div class="tech-circles reveal-left">
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#00E5FF" data-percent="95"/></svg>
+                            <div class="tech-circle-val" style="color:#00E5FF;">95%</div>
+                        </div>
+                        <span class="tech-circle-label">HTML</span>
+                    </div>
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#7B61FF" data-percent="90"/></svg>
+                            <div class="tech-circle-val" style="color:#7B61FF;">90%</div>
+                        </div>
+                        <span class="tech-circle-label">CSS</span>
+                    </div>
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#00FFD1" data-percent="92"/></svg>
+                            <div class="tech-circle-val" style="color:#00FFD1;">92%</div>
+                        </div>
+                        <span class="tech-circle-label">JavaScript</span>
+                    </div>
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#FF6B6B" data-percent="85"/></svg>
+                            <div class="tech-circle-val" style="color:#FF6B6B;">85%</div>
+                        </div>
+                        <span class="tech-circle-label">Three.js</span>
+                    </div>
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#FFD93D" data-percent="88"/></svg>
+                            <div class="tech-circle-val" style="color:#FFD93D;">88%</div>
+                        </div>
+                        <span class="tech-circle-label">GSAP</span>
+                    </div>
+                    <div class="tech-circle-item">
+                        <div class="tech-circle">
+                            <svg viewBox="0 0 110 110"><circle class="tech-circle-bg" cx="55" cy="55" r="50"/><circle class="tech-circle-fill" cx="55" cy="55" r="50" stroke="#00E5FF" data-percent="97"/></svg>
+                            <div class="tech-circle-val" style="color:#00E5FF;">97%</div>
+                        </div>
+                        <span class="tech-circle-label">AI Engine</span>
+                    </div>
+                </div>
+                <div class="tech-stats-panel reveal-right">
+                    <div class="tech-stats-title">SYSTEM DIAGNOSTICS</div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Neural Network Load</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="87" style="background:linear-gradient(90deg,#00E5FF,#00FFD1);"></div></div>
+                        <span class="tech-stat-val" style="color:#00E5FF;">87%</span>
+                    </div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Quantum Coherence</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="94" style="background:linear-gradient(90deg,#7B61FF,#00E5FF);"></div></div>
+                        <span class="tech-stat-val" style="color:#7B61FF;">94%</span>
+                    </div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Memory Allocation</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="72" style="background:linear-gradient(90deg,#00FFD1,#7B61FF);"></div></div>
+                        <span class="tech-stat-val" style="color:#00FFD1;">72%</span>
+                    </div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Thermal Regulation</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="65" style="background:linear-gradient(90deg,#FFD93D,#FF6B6B);"></div></div>
+                        <span class="tech-stat-val" style="color:#FFD93D;">65%</span>
+                    </div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Data Throughput</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="91" style="background:linear-gradient(90deg,#00E5FF,#7B61FF);"></div></div>
+                        <span class="tech-stat-val" style="color:#00E5FF;">91%</span>
+                    </div>
+                    <div class="tech-stat-row">
+                        <span class="tech-stat-name">Security Protocols</span>
+                        <div class="tech-stat-bar-wrap"><div class="tech-stat-bar" data-width="98" style="background:linear-gradient(90deg,#00FFD1,#00E5FF);"></div></div>
+                        <span class="tech-stat-val" style="color:#00FFD1;">98%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section id="timeline">
+        <div class="container">
+            <div class="timeline-header reveal-up">
+                <div class="section-label">Roadmap</div>
+                <h2 class="section-title">The Path to Singularity</h2>
+                <p class="section-desc">Our ambitious timeline for achieving full human-machine integration.</p>
+            </div>
+            <div class="timeline-track reveal-up">
+                <div class="timeline-line"><div class="timeline-line-fill" id="timeline-fill"></div></div>
+                <div class="timeline-node" data-year="2030">
+                    <div class="timeline-year">2030</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-desc">First neural implants approved for medical use. Brain-computer interfaces become a reality.</div>
+                </div>
+                <div class="timeline-node" data-year="2040">
+                    <div class="timeline-year">2040</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-desc">Consumer-grade cybernetic enhancements hit the market. Enhanced cognition becomes accessible.</div>
+                </div>
+                <div class="timeline-node" data-year="2050">
+                    <div class="timeline-year">2050</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-desc">Full neural integration achieved. Humans seamlessly interface with AI systems in real time.</div>
+                </div>
+                <div class="timeline-node" data-year="2060">
+                    <div class="timeline-year">2060</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-desc">The singularity. Human and machine intelligence merge into a unified consciousness.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials">
+        <div class="container">
+            <div class="testimonials-header reveal-up">
+                <div class="section-label">Testimonials</div>
+                <h2 class="section-title">Voices from the Future</h2>
+                <p class="section-desc">What leading minds say about the cyborg intelligence revolution.</p>
+            </div>
+            <div class="testimonials-slider reveal-up">
+                <div class="testimonials-track" id="testimonials-track">
+                    <div class="testimonial-card glass">
+                        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="testimonial-text">"Cyborg AI has completely transformed our research capabilities. The neural integration allowed our team to process data 100x faster than traditional methods."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">AK</div>
+                            <div><div class="testimonial-name">Dr. Arun Kumar</div><div class="testimonial-role">Chief Scientist, NeuralTech Labs</div></div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card glass">
+                        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="testimonial-text">"The quantum processing module alone saved us three years of computation time. This isn't just technology — it's a paradigm shift in how we approach complex problems."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#7B61FF,#00E5FF);">SL</div>
+                            <div><div class="testimonial-name">Sarah Lin</div><div class="testimonial-role">VP Engineering, QuantumCore</div></div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card glass">
+                        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="testimonial-text">"Security is paramount in our industry. Cyborg AI's quantum-encrypted neural firewalls gave us a level of protection we thought was impossible to achieve."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#00FFD1,#7B61FF);">MR</div>
+                            <div><div class="testimonial-name">Marcus Reed</div><div class="testimonial-role">CISO, Global Defense Systems</div></div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card glass">
+                        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                        <p class="testimonial-text">"Integrating Cyborg AI's robotics platform into our manufacturing line increased precision by 400% while reducing downtime to near zero. Absolutely revolutionary."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#FF6B6B,#FFD93D);">YT</div>
+                            <div><div class="testimonial-name">Yuki Tanaka</div><div class="testimonial-role">Director of Operations, MechaCorp</div></div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card glass">
+                        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="testimonial-text">"The machine learning algorithms continuously surprise me. They adapt and evolve faster than any system I've worked with in 20 years of AI research."</p>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar" style="background:linear-gradient(135deg,#00E5FF,#00FFD1);">EP</div>
+                            <div><div class="testimonial-name">Dr. Elena Petrov</div><div class="testimonial-role">AI Research Lead, DeepMind</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonials-dots" id="testimonials-dots"></div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq">
+        <div class="container">
+            <div class="faq-header reveal-up">
+                <div class="section-label">FAQ</div>
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-desc">Everything you need to know about Cyborg AI and our neural integration technology.</p>
+            </div>
+            <div class="faq-list reveal-up">
+                <div class="faq-item">
+                    <button class="faq-question">What is Cyborg AI and how does it work? <i class="fas fa-plus"></i></button>
+                    <div class="faq-answer"><div class="faq-answer-inner">Cyborg AI is an advanced human-machine intelligence platform that merges biological neural pathways with silicon-based processing architectures. It works by establishing direct neural interfaces that allow seamless bidirectional communication between the human brain and our AI systems.</div></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Is the neural integration process safe? <i class="fas fa-plus"></i></button>
+                    <div class="faq-answer"><div class="faq-answer-inner">Absolutely. Our neural integration procedure has undergone over 10,000 successful clinical trials with a 99.7% safety rate. The process is non-invasive, using advanced nanotechnology that interfaces with neural tissue without causing damage.</div></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What are the practical applications? <i class="fas fa-plus"></i></button>
+                    <div class="faq-answer"><div class="faq-answer-inner">Applications span medical diagnostics, enhanced cognition for research, real-time language translation, cybernetic prosthetics control, quantum computing interfaces, and advanced robotics teleoperation. We're currently partnered with 150+ research labs globally.</div></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">How does quantum computing enhance the system? <i class="fas fa-plus"></i></button>
+                    <div class="faq-answer"><div class="faq-answer-inner">Our quantum co-processor handles parallel computations that would take classical computers millennia to complete. This enables real-time neural pattern recognition, predictive modeling, and optimization at scales previously considered impossible.</div></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What does the roadmap look like? <i class="fas fa-plus"></i></button>
+                    <div class="faq-answer"><div class="faq-answer-inner">We're targeting consumer-grade cybernetic enhancements by 2040, full neural integration by 2050, and working toward the ultimate goal of human-machine consciousness unification by 2060. Each milestone builds on the previous one.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="cta">
+        <div class="container">
+            <div class="cta-box glass reveal-zoom">
+                <div class="cta-glow"></div>
+                <div class="section-label">Join Us</div>
+                <h2 class="cta-title">Ready to Enter the Future?</h2>
+                <p class="cta-desc">Be among the first to experience the next evolution of intelligence. Your neural journey begins here.</p>
+                <a href="#" class="neon-btn" data-magnetic>Join The Revolution <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="nav-logo">CYBORG AI</div>
+                <p>Pioneering the fusion of human cognition and artificial intelligence. Building the future, one neural connection at a time.</p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="#">Neural Engine</a>
+                <a href="#">Quantum Core</a>
+                <a href="#">Cyber Shield</a>
+                <a href="#">RoboLink</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Research</a>
+                <a href="#">Press Kit</a>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <a href="#">Documentation</a>
+                <a href="#">API Reference</a>
+                <a href="#">Community</a>
+                <a href="#">Support</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>2025 Cyborg AI. All rights reserved.</span>
+            <span>Engineered with precision.</span>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="back-to-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+    <script>
+    /* ========================================
+       LOADING SCREEN
+    ======================================== */
+    (function() {
+        const bar = document.getElementById('loader-bar');
+        const loader = document.getElementById('loader');
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 25 + 5;
+            if (progress >= 100) {
+                progress = 100;
+                bar.style.width = '100%';
+                clearInterval(interval);
+                setTimeout(() => loader.classList.add('hidden'), 400);
+            } else {
+                bar.style.width = progress + '%';
+            }
+        }, 200);
+    })();
+
+    /* ========================================
+       CUSTOM CURSOR + TRAIL
+    ======================================== */
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorRing = document.getElementById('cursor-ring');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    // Create trail dots
+    const trailDots = [];
+    const trailCount = 12;
+    for (let i = 0; i < trailCount; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'trail-dot';
+        document.body.appendChild(dot);
+        trailDots.push({ el: dot, x: 0, y: 0 });
+    }
+
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top = mouseY + 'px';
+    });
+
+    // Smooth ring follow
+    function animateCursor() {
+        ringX += (mouseX - ringX) * 0.15;
+        ringY += (mouseY - ringY) * 0.15;
+        cursorRing.style.left = ringX + 'px';
+        cursorRing.style.top = ringY + 'px';
+
+        // Trail follow
+        for (let i = trailDots.length - 1; i > 0; i--) {
+            trailDots[i].x += (trailDots[i-1].x - trailDots[i].x) * 0.3;
+            trailDots[i].y += (trailDots[i-1].y - trailDots[i].y) * 0.3;
+        }
+        trailDots[0].x += (mouseX - trailDots[0].x) * 0.3;
+        trailDots[0].y += (mouseY - trailDots[0].y) * 0.3;
+
+        for (let i = 0; i < trailDots.length; i++) {
+            trailDots[i].el.style.left = trailDots[i].x + 'px';
+            trailDots[i].el.style.top = trailDots[i].y + 'px';
+            trailDots[i].el.style.opacity = (1 - i / trailCount) * 0.3;
+        }
+
+        requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Hover effect on interactive elements
+    const hoverTargets = 'a, button, .feature-card, .testimonial-card, .faq-question';
+    document.addEventListener('mouseover', (e) => {
+        if (e.target.closest(hoverTargets)) {
+            cursorDot.classList.add('hover');
+            cursorRing.classList.add('hover');
+        }
+    });
+    document.addEventListener('mouseout', (e) => {
+        if (e.target.closest(hoverTargets)) {
+            cursorDot.classList.remove('hover');
+            cursorRing.classList.remove('hover');
+        }
+    });
+
+    /* ========================================
+       THREE.JS PARTICLE NEURAL NETWORK
+    ======================================== */
+    (function() {
+        const canvas = document.getElementById('three-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 300;
+
+        // Particles
+        const particleCount = 200;
+        const positions = new Float32Array(particleCount * 3);
+        const velocities = [];
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 600;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 600;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 400;
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.3,
+                y: (Math.random() - 0.5) * 0.3,
+                z: (Math.random() - 0.5) * 0.2
+            });
+        }
+
+        const particleGeo = new THREE.BufferGeometry();
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        // Create circular particle texture
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = 64; pCanvas.height = 64;
+        const pCtx = pCanvas.getContext('2d');
+        const grad = pCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(0,229,255,1)');
+        grad.addColorStop(0.3, 'rgba(0,229,255,0.5)');
+        grad.addColorStop(1, 'rgba(0,229,255,0)');
+        pCtx.fillStyle = grad;
+        pCtx.fillRect(0, 0, 64, 64);
+        const pTexture = new THREE.CanvasTexture(pCanvas);
+
+        const particleMat = new THREE.PointsMaterial({
+            map: pTexture,
+            size: 4,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Lines (neural network)
+        const lineMat = new THREE.LineBasicMaterial({
+            color: 0x00E5FF,
+            transparent: true,
+            opacity: 0.08,
+            blending: THREE.AdditiveBlending
+        });
+        const lineGeo = new THREE.BufferGeometry();
+        const maxLines = particleCount * 8;
+        const linePositions = new Float32Array(maxLines * 6);
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+        lineGeo.setDrawRange(0, 0);
+        const lines = new THREE.LineSegments(lineGeo, lineMat);
+        scene.add(lines);
+
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005;
+
+            const pos = particleGeo.attributes.position.array;
+            for (let i = 0; i < particleCount; i++) {
+                pos[i * 3] += velocities[i].x;
+                pos[i * 3 + 1] += velocities[i].y;
+                pos[i * 3 + 2] += velocities[i].z;
+
+                // Boundary wrapping
+                if (Math.abs(pos[i * 3]) > 300) velocities[i].x *= -1;
+                if (Math.abs(pos[i * 3 + 1]) > 300) velocities[i].y *= -1;
+                if (Math.abs(pos[i * 3 + 2]) > 200) velocities[i].z *= -1;
+            }
+            particleGeo.attributes.position.needsUpdate = true;
+
+            // Update lines
+            let lineIdx = 0;
+            const lp = lines.geometry.attributes.position.array;
+            const threshold = 120;
+            for (let i = 0; i < particleCount && lineIdx < maxLines; i++) {
+                for (let j = i + 1; j < particleCount && lineIdx < maxLines; j++) {
+                    const dx = pos[i*3] - pos[j*3];
+                    const dy = pos[i*3+1] - pos[j*3+1];
+                    const dz = pos[i*3+2] - pos[j*3+2];
+                    const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                    if (dist < threshold) {
+                        const idx = lineIdx * 6;
+                        lp[idx] = pos[i*3]; lp[idx+1] = pos[i*3+1]; lp[idx+2] = pos[i*3+2];
+                        lp[idx+3] = pos[j*3]; lp[idx+4] = pos[j*3+1]; lp[idx+5] = pos[j*3+2];
+                        lineIdx++;
+                    }
+                }
+            }
+            lines.geometry.setDrawRange(0, lineIdx * 2);
+            lines.geometry.attributes.position.needsUpdate = true;
+
+            // Gentle camera movement
+            camera.position.x = Math.sin(time * 0.5) * 20;
+            camera.position.y = Math.cos(time * 0.3) * 15;
+            camera.lookAt(0, 0, 0);
+
+            // Mouse parallax
+            const mx = (mouseX / window.innerWidth - 0.5) * 30;
+            const my = (mouseY / window.innerHeight - 0.5) * 30;
+            particles.rotation.x += (my * 0.001 - particles.rotation.x) * 0.02;
+            particles.rotation.y += (mx * 0.001 - particles.rotation.y) * 0.02;
+            lines.rotation.x = particles.rotation.x;
+            lines.rotation.y = particles.rotation.y;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    })();
+
+    /* ========================================
+       SCROLL PROGRESS BAR
+    ======================================== */
+    const scrollProgress = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = (scrollTop / docHeight) * 100;
+        scrollProgress.style.width = percent + '%';
+    });
+
+    /* ========================================
+       NAVBAR SCROLL + HAMBURGER
+    ======================================== */
+    const navbar = document.getElementById('navbar');
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        mobileMenu.classList.toggle('open');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            mobileMenu.classList.remove('open');
+        });
+    });
+
+    /* ========================================
+       HERO MOUSE GLOW
+    ======================================== */
+    const heroGlow = document.getElementById('hero-glow');
+    const heroSection = document.getElementById('hero');
+    heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        heroGlow.style.left = (e.clientX - rect.left) + 'px';
+        heroGlow.style.top = (e.clientY - rect.top) + 'px';
+    });
+
+    /* ========================================
+       TYPING ANIMATION
+    ======================================== */
+    (function() {
+        const el = document.getElementById('typing-text');
+        const phrases = [
+            'Redefining human potential.',
+            'Neural networks at scale.',
+            'The future is now.',
+            'Beyond artificial intelligence.',
+            'Merging mind and machine.'
+        ];
+        let phraseIdx = 0, charIdx = 0, isDeleting = false;
+
+        function type() {
+            const current = phrases[phraseIdx];
+            if (isDeleting) {
+                el.textContent = current.substring(0, charIdx - 1);
+                charIdx--;
+            } else {
+                el.textContent = current.substring(0, charIdx + 1);
+                charIdx++;
+            }
+
+            let delay = isDeleting ? 40 : 80;
+            if (!isDeleting && charIdx === current.length) {
+                delay = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIdx === 0) {
+                isDeleting = false;
+                phraseIdx = (phraseIdx + 1) % phrases.length;
+                delay = 500;
+            }
+            setTimeout(type, delay);
+        }
+        setTimeout(type, 1500);
+    })();
+
+    /* ========================================
+       BUTTON RIPPLE EFFECT
+    ======================================== */
+    document.querySelectorAll('.neon-btn, .neon-btn-outline').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+    });
+
+    /* ========================================
+       MAGNETIC BUTTONS
+    ======================================== */
+    document.querySelectorAll('[data-magnetic]').forEach(btn => {
+        btn.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            this.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+
+    /* ========================================
+       FEATURE CARD TILT + GLOW
+    ======================================== */
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+        card.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            const tiltX = (y - 0.5) * 10;
+            const tiltY = (x - 0.5) * -10;
+            this.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-8px)`;
+            const glow = this.querySelector('.card-glow');
+            if (glow) {
+                glow.style.setProperty('--mouse-x', (x * 100) + '%');
+                glow.style.setProperty('--mouse-y', (y * 100) + '%');
+            }
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+
+    /* ========================================
+       GSAP SCROLL ANIMATIONS
+    ======================================== */
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveal animations
+    gsap.utils.toArray('.reveal-up').forEach(el => {
+        gsap.fromTo(el, { opacity: 0, y: 60 }, {
+            opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+        });
+    });
+    gsap.utils.toArray('.reveal-left').forEach(el => {
+        gsap.fromTo(el, { opacity: 0, x: -60 }, {
+            opacity: 1, x: 0, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+        });
+    });
+    gsap.utils.toArray('.reveal-right').forEach(el => {
+        gsap.fromTo(el, { opacity: 0, x: 60 }, {
+            opacity: 1, x: 0, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+        });
+    });
+    gsap.utils.toArray('.reveal-zoom').forEach(el => {
+        gsap.fromTo(el, { opacity: 0, scale: 0.8 }, {
+            opacity: 1, scale: 1, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+        });
+    });
+
+    /* ========================================
+       ANIMATED COUNTERS
+    ======================================== */
+    function animateCounters(selector) {
+        document.querySelectorAll(selector).forEach(el => {
+            const target = parseFloat(el.getAttribute('data-count'));
+            const isDecimal = target % 1 !== 0;
+            const obj = { val: 0 };
+
+            ScrollTrigger.create({
+                trigger: el,
+                start: 'top 90%',
+                onEnter: () => {
+                    gsap.to(obj, {
+                        val: target,
+                        duration: 2,
+                        ease: 'power2.out',
+                        onUpdate: () => {
+                            el.textContent = isDecimal ? obj.val.toFixed(1) : Math.floor(obj.val);
+                        }
+                    });
+                },
+                once: true
+            });
+        });
+    }
+    animateCounters('.hero-stat-num');
+    animateCounters('.about-counter-num');
+
+    /* ========================================
+       PROGRESS BARS
+    ======================================== */
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+        const width = bar.getAttribute('data-width');
+        ScrollTrigger.create({
+            trigger: bar,
+            start: 'top 90%',
+            onEnter: () => { bar.style.width = width + '%'; },
+            once: true
+        });
+    });
+
+    /* ========================================
+       TECH CIRCULAR PROGRESS
+    ======================================== */
+    document.querySelectorAll('.tech-circle-fill').forEach(circle => {
+        const percent = parseInt(circle.getAttribute('data-percent'));
+        const circumference = 2 * Math.PI * 50; // r=50
+        const offset = circumference - (percent / 100) * circumference;
+
+        ScrollTrigger.create({
+            trigger: circle,
+            start: 'top 90%',
+            onEnter: () => {
+                circle.style.strokeDashoffset = offset;
+            },
+            once: true
+        });
+    });
+
+    /* ========================================
+       TECH STAT BARS
+    ======================================== */
+    document.querySelectorAll('.tech-stat-bar').forEach(bar => {
+        const width = bar.getAttribute('data-width');
+        ScrollTrigger.create({
+            trigger: bar,
+            start: 'top 90%',
+            onEnter: () => { bar.style.width = width + '%'; },
+            once: true
+        });
+    });
+
+    /* ========================================
+       TIMELINE ANIMATION
+    ======================================== */
+    const timelineFill = document.getElementById('timeline-fill');
+    const timelineNodes = document.querySelectorAll('.timeline-node');
+
+    ScrollTrigger.create({
+        trigger: '.timeline-track',
+        start: 'top 80%',
+        onEnter: () => {
+            timelineFill.style.width = '100%';
+            timelineNodes.forEach((node, i) => {
+                setTimeout(() => node.classList.add('active'), i * 500);
+            });
+        },
+        once: true
+    });
+
+    /* ========================================
+       TESTIMONIALS SLIDER
+    ======================================== */
+    (function() {
+        const track = document.getElementById('testimonials-track');
+        const cards = track.querySelectorAll('.testimonial-card');
+        const dotsContainer = document.getElementById('testimonials-dots');
+        let current = 0;
+        let cardsPerView = 3;
+        let autoSlideTimer;
+
+        function updateCardsPerView() {
+            if (window.innerWidth <= 768) cardsPerView = 1;
+            else if (window.innerWidth <= 1024) cardsPerView = 2;
+            else cardsPerView = 3;
+        }
+        updateCardsPerView();
+
+        const maxSlide = Math.max(0, cards.length - cardsPerView);
+
+        // Create dots
+        for (let i = 0; i <= maxSlide; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'testimonials-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+            dot.addEventListener('click', () => goTo(i));
+            dotsContainer.appendChild(dot);
+        }
+
+        function goTo(idx) {
+            current = Math.max(0, Math.min(idx, maxSlide));
+            const cardWidth = cards[0].offsetWidth + 20; // margin
+            track.style.transform = `translateX(-${current * cardWidth}px)`;
+            dotsContainer.querySelectorAll('.testimonials-dot').forEach((d, i) => {
+                d.classList.toggle('active', i === current);
+            });
+        }
+
+        function nextSlide() {
+            goTo(current >= maxSlide ? 0 : current + 1);
+        }
+
+        function startAuto() {
+            autoSlideTimer = setInterval(nextSlide, 4000);
+        }
+        function stopAuto() {
+            clearInterval(autoSlideTimer);
+        }
+
+        startAuto();
+        track.addEventListener('mouseenter', stopAuto);
+        track.addEventListener('mouseleave', startAuto);
+
+        // Touch/swipe support
+        let startX = 0, isDragging = false;
+        track.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+            stopAuto();
+        });
+        track.addEventListener('touchmove', (e) => { isDragging = false; });
+        track.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            const diff = startX - e.changedTouches[0].clientX;
+            if (diff > 50) goTo(current + 1);
+            else if (diff < -50) goTo(current - 1);
+            startAuto();
+        });
+
+        window.addEventListener('resize', () => {
+            updateCardsPerView();
+            goTo(Math.min(current, Math.max(0, cards.length - cardsPerView)));
+            // Rebuild dots
+            dotsContainer.innerHTML = '';
+            const newMax = Math.max(0, cards.length - cardsPerView);
+            for (let i = 0; i <= newMax; i++) {
+                const dot = document.createElement('button');
+                dot.className = 'testimonials-dot' + (i === current ? ' active' : '');
+                dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+                dot.addEventListener('click', () => goTo(i));
+                dotsContainer.appendChild(dot);
+            }
+        });
+    })();
+
+    /* ========================================
+       FAQ ACCORDION
+    ======================================== */
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const item = this.parentElement;
+            const isOpen = item.classList.contains('open');
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+            // Toggle current
+            if (!isOpen) item.classList.add('open');
+        });
+    });
+
+    /* ========================================
+       BACK TO TOP
+    ======================================== */
+    const backToTop = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+        backToTop.classList.toggle('visible', window.scrollY > 600);
+    });
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ========================================
+       HIDE CUSTOM CURSOR ON TOUCH DEVICES
+    ======================================== */
+    if ('ontouchstart' in window) {
+        cursorDot.style.display = 'none';
+        cursorRing.style.display = 'none';
+        document.querySelectorAll('.trail-dot').forEach(d => d.style.display = 'none');
+        document.body.style.cursor = 'auto';
+    }
+    </script>
+</body>
+</html>
